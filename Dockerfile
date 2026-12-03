@@ -1,4 +1,4 @@
-FROM mirror.gcr.io/library/postgres:17-alpine
+FROM mirror.gcr.io/library/postgres:18-alpine
 
 # The upstream tag picks up Alpine's security fixes only when it is rebuilt. Install them now.
 # PostgreSQL itself is compiled into the image, so the upgrade cannot change it. A new ICU major
@@ -7,14 +7,14 @@ RUN icu_before="$(apk info -v 2>/dev/null | sed -n 's/^icu-libs-\([0-9]*\)\..*/\
   apk --no-cache upgrade && \
   icu_after="$(apk info -v 2>/dev/null | sed -n 's/^icu-libs-\([0-9]*\)\..*/\1/p')" && \
   [ "$icu_before" = "$icu_after" ] && \
-  postgres --version | grep -q ' 17\.'
+  postgres --version | grep -q ' 18\.'
 
 ARG BUILD_DATE
 ARG VCS_REF
 ARG VERSION
 LABEL org.opencontainers.image.authors="UNB Libraries <libsupport@unb.ca>" \
   org.opencontainers.image.created="$BUILD_DATE" \
-  org.opencontainers.image.description="postgres:17-alpine with the distribution's current security updates." \
+  org.opencontainers.image.description="postgres:18-alpine with the distribution's current security updates." \
   org.opencontainers.image.licenses="PostgreSQL" \
   org.opencontainers.image.revision="$VCS_REF" \
   org.opencontainers.image.source="https://github.com/unb-libraries/docker-postgres" \
