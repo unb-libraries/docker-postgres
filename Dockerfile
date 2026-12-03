@@ -4,11 +4,18 @@ FROM mirror.gcr.io/library/postgres:17.12
 # them now. The PostgreSQL packages come from the PGDG repository, so hold them: the upgrade then
 # changes OS packages only. ICU stays within the Debian release, so its major version cannot
 # change here.
-RUN apt-mark hold $(dpkg-query -W -f '${Package} ${Status}\n' | \
+#
+# The upgrade must leave every user and group as it was, and postgres must keep 999:999,
+# the IDs that own what it writes to its volumes. A package that adds a system user shifts the
+# IDs of every user created after it, so the build fails if the user list changes.
+RUN ids_before="$(cat /etc/passwd /etc/group | cksum)" && \
+  apt-mark hold $(dpkg-query -W -f '${Package} ${Status}\n' | \
     awk '$NF == "installed" && $1 ~ /^(postgresql|libpq)/ {print $1}') && \
   apt-get update && \
   DEBIAN_FRONTEND=noninteractive apt-get -y upgrade && \
   rm -rf /var/lib/apt/lists/* && \
+  [ "$(cat /etc/passwd /etc/group | cksum)" = "$ids_before" ] && \
+  [ "$(id -u postgres):$(id -g postgres)" = "999:999" ] && \
   postgres --version | grep -q ' 17\.12 '
 
 ARG BUILD_DATE
