@@ -1,20 +1,22 @@
-FROM mirror.gcr.io/library/postgres:17-alpine
+FROM mirror.gcr.io/library/postgres:17.12
 
-# The upstream tag picks up Alpine's security fixes only when it is rebuilt. Install them now.
-# PostgreSQL itself is compiled into the image, so the upgrade cannot change it. A new ICU major
-# version changes collation order and invalidates text indexes, so the build fails if one arrives.
-RUN icu_before="$(apk info -v 2>/dev/null | sed -n 's/^icu-libs-\([0-9]*\)\..*/\1/p')" && \
-  apk --no-cache upgrade && \
-  icu_after="$(apk info -v 2>/dev/null | sed -n 's/^icu-libs-\([0-9]*\)\..*/\1/p')" && \
-  [ "$icu_before" = "$icu_after" ] && \
-  postgres --version | grep -q ' 17\.'
+# The upstream tag picks up the distribution's security fixes only when it is rebuilt. Install
+# them now. The PostgreSQL packages come from the PGDG repository, so hold them: the upgrade then
+# changes OS packages only. ICU stays within the Debian release, so its major version cannot
+# change here.
+RUN apt-mark hold $(dpkg-query -W -f '${Package} ${Status}\n' | \
+    awk '$NF == "installed" && $1 ~ /^(postgresql|libpq)/ {print $1}') && \
+  apt-get update && \
+  DEBIAN_FRONTEND=noninteractive apt-get -y upgrade && \
+  rm -rf /var/lib/apt/lists/* && \
+  postgres --version | grep -q ' 17\.12 '
 
 ARG BUILD_DATE
 ARG VCS_REF
 ARG VERSION
 LABEL org.opencontainers.image.authors="UNB Libraries <libsupport@unb.ca>" \
   org.opencontainers.image.created="$BUILD_DATE" \
-  org.opencontainers.image.description="postgres:17-alpine with the distribution's current security updates." \
+  org.opencontainers.image.description="postgres:17.12 with the distribution's current security updates." \
   org.opencontainers.image.licenses="PostgreSQL" \
   org.opencontainers.image.revision="$VCS_REF" \
   org.opencontainers.image.source="https://github.com/unb-libraries/docker-postgres" \

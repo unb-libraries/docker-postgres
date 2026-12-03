@@ -3,7 +3,7 @@
 `ghcr.io/unb-libraries/postgres` is the upstream `postgres` image with the distribution's
 current security updates installed. It builds one image per branch, and each branch is
 named after the upstream tag it wraps and publishes that same tag. This branch builds
-`ghcr.io/unb-libraries/postgres:17-alpine` from `mirror.gcr.io/library/postgres:17-alpine`.
+`ghcr.io/unb-libraries/postgres:17.12` from `mirror.gcr.io/library/postgres:17.12`.
 
 The server release is the upstream image's own. The build installs only operating-system
 package updates, and it fails if they would change the server version.
@@ -21,7 +21,7 @@ vulnerability, `image-mgr cascade --fixable` rebuilds it and re-creates the work
 it, dev first. To rebuild and roll it by hand:
 
 ```sh
-image-mgr cascade --refresh ghcr.io/unb-libraries/postgres:17-alpine
+image-mgr cascade --refresh ghcr.io/unb-libraries/postgres:17.12
 ```
 
 ## When the distribution has no fix yet
